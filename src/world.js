@@ -441,7 +441,7 @@
     hemiLight.intensity = U.lerp(0.62, 0.52, cur.sky);
     hemiLight.color.setHex(0xffffff).lerp(U.tmpC.setHex(0x9a8cd8), cur.sky);
     dirLight.intensity = U.lerp(0.8, 1.05, cur.sky);
-    haloMesh.material.opacity = U.lerp(0.4, 0.85, cur.sky);
+    haloMesh.material.opacity = U.lerp(0.28, 0.85, cur.sky);
     dirLight.color.setHex(0xfff6e8).lerp(U.tmpC.setHex(0xffb27a), cur.sky);
 
     /* ---- orbs ---- */
@@ -478,7 +478,7 @@
       U.tmpV3b.set(sc * pulse, sc * pulse, sc * pulse);
       U.tmpM4.compose(U.tmpV3a, U.tmpQ, U.tmpV3b);
       orbMesh.setMatrixAt(i, U.tmpM4);
-      U.tmpV3b.multiplyScalar(1.6);
+      U.tmpV3b.multiplyScalar(1.3);
       U.tmpM4.compose(U.tmpV3a, U.tmpQ, U.tmpV3b);
       haloMesh.setMatrixAt(i, U.tmpM4);
     }

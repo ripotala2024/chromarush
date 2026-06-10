@@ -302,7 +302,7 @@
     else render();
   }
 
-  function tick(realDt) {
+  function tick(realDt, skipRender) {
     var ts = CHROMA.transition.update(realDt);
     var dt = realDt * ts * (mode === 'paused' ? 0 : 1) * (mode === 'celebrate' ? 0.25 : 1);
     if (mode === 'title') dt = realDt;
@@ -370,7 +370,7 @@
 
     CHROMA.audio.setEngine(U.clamp(speedCur / 70, 0, 1), mode === '2d', racing && mode !== 'paused');
     CHROMA.hud.update(PROG, speedCur);
-    render();
+    if (!skipRender) render();
     input.lateUpdate();
   }
 
@@ -411,7 +411,7 @@
       freeze: function (on) { frozen = !!on; },
       step: function (ms) {
         var slices = Math.max(1, Math.round((ms || 16) / 16));
-        for (var i = 0; i < slices; i++) tick(0.016);
+        for (var i = 0; i < slices; i++) tick(0.016, i < slices - 1);
       },
       getState: function () {
         return {
