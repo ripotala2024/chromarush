@@ -51,8 +51,8 @@
     for (var i = 0; i < pos.count; i++) {
       var nx = Math.abs(nor.getX(i)), nz = Math.abs(nor.getZ(i));
       var horiz = nx > nz ? pos.getZ(i) : pos.getX(i);
-      uv[i * 2] = horiz / 3;
-      uv[i * 2 + 1] = pos.getY(i) / 3;
+      uv[i * 2] = horiz / 8;
+      uv[i * 2 + 1] = pos.getY(i) / 8;
     }
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return geo;
@@ -76,9 +76,9 @@
     for (var v = 0; v < n; v++) {
       var k = v / Math.max(1, n - 1);
       draw[v] = k; draw[n + v] = k;
-      col[v * 3] = 0.12; col[v * 3 + 1] = 0.12; col[v * 3 + 2] = 0.17;
+      col[v * 3] = 0.05; col[v * 3 + 1] = 0.05; col[v * 3 + 2] = 0.09;
       var o2 = (n + v) * 3;
-      col[o2] = 0.45; col[o2 + 1] = 0.45; col[o2 + 2] = 0.5;
+      col[o2] = 0.36; col[o2 + 1] = 0.36; col[o2 + 2] = 0.42;
     }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -98,7 +98,7 @@
       var s = segs[i];
       pos[i * 6] = s[0]; pos[i * 6 + 1] = s[1]; pos[i * 6 + 2] = s[2];
       pos[i * 6 + 3] = s[3]; pos[i * 6 + 4] = s[4]; pos[i * 6 + 5] = s[5];
-      var c = gray || 0.12;
+      var c = gray || 0.06;
       for (var v = 0; v < 2; v++) {
         col[(i * 2 + v) * 3] = c; col[(i * 2 + v) * 3 + 1] = c; col[(i * 2 + v) * 3 + 2] = c + 0.05;
         draw[i * 2 + v] = i / Math.max(1, n - 1);
@@ -314,17 +314,18 @@
   W.init = function (sceneRef) {
     scene = sceneRef;
 
-    hemiLight = new THREE.HemisphereLight(0xffffff, 0xb9b2a4, 0.95);
+    hemiLight = new THREE.HemisphereLight(0xffffff, 0x8e8878, 0.72);
     scene.add(hemiLight);
-    dirLight = new THREE.DirectionalLight(0xfff6e8, 0.65);
+    dirLight = new THREE.DirectionalLight(0xfff6e8, 0.7);
     dirLight.position.set(30, 48, -60);
     scene.add(dirLight);
 
-    scene.fog = new THREE.Fog(COL_PAPER.getHex(), 60, 320);
+    scene.fog = new THREE.Fog(COL_PAPER.getHex(), 75, 380);
 
     /* materials shared by every chunk */
     solidMat = SH.patch(new THREE.MeshStandardMaterial({
-      vertexColors: true, map: CHROMA.textures.facade, roughness: 0.85, metalness: 0.08
+      vertexColors: true, map: CHROMA.textures.facade, roughness: 0.85, metalness: 0.08,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
     }), { bend: true, worldPaint: true, windows: true });
     lineMat = SH.patch(new THREE.LineBasicMaterial({
       vertexColors: true, transparent: true, opacity: 1, toneMapped: false
@@ -332,7 +333,8 @@
 
     /* ground + road */
     groundMat = SH.patch(new THREE.MeshStandardMaterial({
-      color: 0x39404f, roughness: 0.95, metalness: 0
+      color: 0x39404f, roughness: 0.95, metalness: 0,
+      polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
     }), { bend: true, worldPaint: true });
     var ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 560, 1, 70), groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -342,7 +344,8 @@
     roadTex = CHROMA.textures.road;
     roadTex.repeat.set(1, 64);
     roadMat = SH.patch(new THREE.MeshStandardMaterial({
-      map: roadTex, roughness: 0.6, metalness: 0.25, envMapIntensity: 0.5
+      map: roadTex, roughness: 0.6, metalness: 0.25, envMapIntensity: 0.5,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
     }), { bend: true, worldPaint: true, windows: true });
     road = new THREE.Mesh(new THREE.PlaneGeometry(16, 520, 1, 64), roadMat);
     road.rotation.x = -Math.PI / 2;
@@ -435,9 +438,9 @@
     sunSprite.material.opacity = cur.sky * 0.75;
     U.tmpC.copy(COL_PAPER).lerp(COL_DUSK, cur.sky);
     scene.fog.color.copy(U.tmpC);
-    hemiLight.intensity = U.lerp(0.95, 0.55, cur.sky);
+    hemiLight.intensity = U.lerp(0.72, 0.52, cur.sky);
     hemiLight.color.setHex(0xffffff).lerp(U.tmpC.setHex(0x9a8cd8), cur.sky);
-    dirLight.intensity = U.lerp(0.65, 1.05, cur.sky);
+    dirLight.intensity = U.lerp(0.7, 1.05, cur.sky);
     dirLight.color.setHex(0xfff6e8).lerp(U.tmpC.setHex(0xffb27a), cur.sky);
 
     /* ---- orbs ---- */

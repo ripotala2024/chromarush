@@ -105,12 +105,14 @@
     var grad = fg.createLinearGradient(0, 0, 0, 256);
     grad.addColorStop(0, '#aab0b6'); grad.addColorStop(1, '#8f949c');
     fg.fillStyle = grad; fg.fillRect(0, 0, 256, 256);
-    for (var wy = 10; wy < 246; wy += 26) {
-      for (var wx = 10; wx < 246; wx += 24) {
-        var lit = rnd();
-        if (lit > 0.58) fg.fillStyle = rnd() > 0.45 ? '#fdf3df' : '#eef6f8';
+    /* 8 world-units per repeat → ~1u windows; some floors mostly dark */
+    for (var wy = 8; wy < 248; wy += 34) {
+      var floorLit = rnd() > 0.3;
+      for (var wx = 8; wx < 248; wx += 32) {
+        var lit = floorLit && rnd() > 0.45;
+        if (lit) fg.fillStyle = rnd() > 0.45 ? '#fdf3df' : '#eef6f8';
         else fg.fillStyle = rnd() > 0.5 ? '#5d626e' : '#6a7078';
-        fg.fillRect(wx, wy, 14, 17);
+        fg.fillRect(wx, wy, 20, 24);
       }
     }
     T.facade = toTex(facC, true, true, true);

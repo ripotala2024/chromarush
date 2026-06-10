@@ -87,26 +87,37 @@
     hullShape.lineTo(-1.05, 0.42);
     hullShape.lineTo(-0.5, 0.6);
     hullShape.lineTo(0.35, 0.72);
-    hullShape.lineTo(1.5, 0.6);
-    hullShape.lineTo(2.45, 0.52);
-    hullShape.lineTo(2.55, 0.2);
+    hullShape.lineTo(1.5, 0.58);
+    hullShape.lineTo(2.35, 0.46);
+    hullShape.lineTo(2.45, 0.18);
     hullShape.lineTo(1.9, 0.04);
     hullShape.lineTo(-2.15, 0.04);
     hullShape.closePath();
     var hullGeo = new THREE.ExtrudeGeometry(hullShape, {
-      depth: 1.42, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.09, bevelSegments: 1, steps: 1
+      depth: 1.42, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.09, bevelSegments: 1, steps: 4
     });
-    hullGeo.rotateY(Math.PI / 2);          /* profile now runs along z, extrusion along -x */
-    hullGeo.translate(0.71, 0, 0);         /* center the width */
+    hullGeo.rotateY(-Math.PI / 2);         /* profile now runs along z, nose at -z */
+    hullGeo.translate(0.71, 0, 0);         /* center the extruded width */
+    /* taper the slab: widest at the cockpit, pinched toward nose and tail */
+    (function taper() {
+      var pos = hullGeo.attributes.position;
+      for (var i = 0; i < pos.count; i++) {
+        var z = pos.getZ(i);
+        var t = (z + 0.2) / 2.6;
+        var k = Math.max(0.52, 1.04 - 0.30 * t * t);
+        pos.setX(i, pos.getX(i) * k);
+      }
+      hullGeo.computeVertexNormals();
+    })();
     var bodyGeoms = [
       U.bakeColor(hullGeo, U.tmpC.setHex(0xe6364a).clone()),
-      boxGeo(2.05, 0.07, 0.72, 0, 0.06, -2.32, 0x262b3d),          /* front splitter */
-      boxGeo(0.4, 0.3, 2.5, -0.98, 0.3, 0.45, 0xb02338),           /* left pod */
-      boxGeo(0.4, 0.3, 2.5, 0.98, 0.3, 0.45, 0xb02338),            /* right pod */
-      boxGeo(1.6, 0.12, 0.5, 0, 0.16, 2.45, 0x262b3d),             /* diffuser */
-      boxGeo(2.34, 0.06, 0.5, 0, 1.06, 2.2, 0x23283b),             /* wing blade */
-      boxGeo(0.06, 0.42, 0.34, -0.95, 0.84, 2.22, 0x23283b),       /* wing fin L */
-      boxGeo(0.06, 0.42, 0.34, 0.95, 0.84, 2.22, 0x23283b)         /* wing fin R */
+      boxGeo(1.9, 0.07, 0.72, 0, 0.06, -2.28, 0x262b3d),           /* front splitter */
+      boxGeo(0.36, 0.28, 2.5, -0.92, 0.28, 0.45, 0xb02338),        /* left pod */
+      boxGeo(0.36, 0.28, 2.5, 0.92, 0.28, 0.45, 0xb02338),         /* right pod */
+      boxGeo(1.45, 0.12, 0.5, 0, 0.14, 2.4, 0x262b3d),             /* diffuser */
+      boxGeo(2.1, 0.05, 0.44, 0, 0.92, 2.18, 0x23283b),            /* wing blade */
+      boxGeo(0.06, 0.36, 0.3, -0.88, 0.72, 2.2, 0x23283b),         /* wing fin L */
+      boxGeo(0.06, 0.36, 0.3, 0.88, 0.72, 2.2, 0x23283b)           /* wing fin R */
     ];
     buildPart('body', bodyGeoms, makeColored({ metalness: 0.85, roughness: 0.28 }), group, 18);
 
@@ -130,7 +141,7 @@
     var wheelEdgeMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.9, toneMapped: false });
     var wheelsGroup = new THREE.Group();
     group.add(wheelsGroup);
-    var wpos = [[-0.98, 0.22, -1.5], [0.98, 0.22, -1.5], [-0.98, 0.22, 1.45], [0.98, 0.22, 1.45]];
+    var wpos = [[-1.22, 0.22, -1.5], [1.22, 0.22, -1.5], [-1.22, 0.22, 1.45], [1.22, 0.22, 1.45]];
     for (var w = 0; w < 4; w++) {
       var pivot = new THREE.Group();
       pivot.position.set(wpos[w][0], wpos[w][1], wpos[w][2]);
@@ -149,26 +160,26 @@
 
     /* ---------------- neon accents ---------------- */
     var neonGeoms = [
-      boxGeo(0.07, 0.07, 2.3, -1.0, 0.48, 0.4, 0x2de1c2),
-      boxGeo(0.07, 0.07, 2.3, 1.0, 0.48, 0.4, 0x2de1c2),
-      boxGeo(0.05, 0.05, 1.5, -0.4, 0.62, -1.45, 0x38c8f0, 0.12),
-      boxGeo(0.05, 0.05, 1.5, 0.4, 0.62, -1.45, 0x38c8f0, -0.12),
-      boxGeo(1.7, 0.07, 0.07, 0, 0.5, 2.58, 0xf046a8),
-      boxGeo(2.3, 0.05, 0.06, 0, 1.1, 2.2, 0x2de1c2)
+      boxGeo(0.07, 0.07, 2.3, -0.94, 0.44, 0.4, 0x2de1c2),
+      boxGeo(0.07, 0.07, 2.3, 0.94, 0.44, 0.4, 0x2de1c2),
+      boxGeo(0.05, 0.05, 1.5, -0.35, 0.6, -1.45, 0x38c8f0, 0.12),
+      boxGeo(0.05, 0.05, 1.5, 0.35, 0.6, -1.45, 0x38c8f0, -0.12),
+      boxGeo(1.3, 0.07, 0.07, 0, 0.42, 2.47, 0xf046a8),
+      boxGeo(2.14, 0.04, 0.06, 0, 0.96, 2.18, 0x2de1c2)
     ];
     buildPart('neon', neonGeoms, makeColoredBasic(), group, 28);
 
     /* ---------------- canopy + metal greebles ---------------- */
-    var canopyGeo = new THREE.SphereGeometry(0.62, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-    canopyGeo.scale(0.95, 0.78, 1.75);
-    canopyGeo.translate(0, 0.6, -0.25);
+    var canopyGeo = new THREE.SphereGeometry(0.62, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+    canopyGeo.scale(0.85, 0.62, 1.6);
+    canopyGeo.translate(0, 0.66, -0.42);
     var canopyGeoms = [
       U.bakeColor(canopyGeo, U.tmpC.setHex(0x10141f).clone()),
-      boxGeo(0.05, 0.5, 0.7, 0, 0.95, 1.7, 0xc8ccd4),              /* dorsal fin */
-      boxGeo(0.26, 0.12, 0.5, -0.55, 0.65, 0.85, 0xc8ccd4),        /* intake L */
-      boxGeo(0.26, 0.12, 0.5, 0.55, 0.65, 0.85, 0xc8ccd4),         /* intake R */
-      boxGeo(0.16, 0.05, 0.26, -0.78, 0.66, -0.7, 0xc8ccd4, 0.3),  /* mirror L */
-      boxGeo(0.16, 0.05, 0.26, 0.78, 0.66, -0.7, 0xc8ccd4, -0.3)   /* mirror R */
+      boxGeo(0.05, 0.42, 0.7, 0, 0.82, 1.7, 0xc8ccd4),             /* dorsal fin */
+      boxGeo(0.24, 0.1, 0.5, -0.5, 0.62, 0.85, 0xc8ccd4),          /* intake L */
+      boxGeo(0.24, 0.1, 0.5, 0.5, 0.62, 0.85, 0xc8ccd4),           /* intake R */
+      boxGeo(0.16, 0.05, 0.24, -0.72, 0.6, -0.7, 0xc8ccd4, 0.3),   /* mirror L */
+      boxGeo(0.16, 0.05, 0.24, 0.72, 0.6, -0.7, 0xc8ccd4, -0.3)    /* mirror R */
     ];
     buildPart('canopy', canopyGeoms, makeColored({ metalness: 0.95, roughness: 0.1, envInt: 1.4 }), group, 24);
 
@@ -200,8 +211,8 @@
     sprites.engine = sprite(0x7df0ff, 0, 0.4, 2.7, 1.4, 0.9);
 
     /* trail emitters at the wing tips */
-    CAR.wingTipL = new THREE.Object3D(); CAR.wingTipL.position.set(-1.12, 1.08, 2.3);
-    CAR.wingTipR = new THREE.Object3D(); CAR.wingTipR.position.set(1.12, 1.08, 2.3);
+    CAR.wingTipL = new THREE.Object3D(); CAR.wingTipL.position.set(-1.0, 0.95, 2.25);
+    CAR.wingTipR = new THREE.Object3D(); CAR.wingTipR.position.set(1.0, 0.95, 2.25);
     group.add(CAR.wingTipL); group.add(CAR.wingTipR);
 
     /* merged silhouette for ghost afterimages */

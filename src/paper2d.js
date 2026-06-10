@@ -59,10 +59,10 @@
     var bg = plane(70, 14, T.paper, 0, 0, -9.5, {});
     bg.material.transparent = false;
 
-    addLayer(T.clouds, 64, 3.4, 2.9, -8, 0.05, 5);
-    addLayer(T.skylineFar, 64, 4.6, 0.6, -7, 0.12, 3.2);
-    addLayer(T.hills, 64, 3.2, -0.9, -6, 0.22, 3.2);
-    addLayer(T.skylineNear, 64, 5.2, -0.4, -5, 0.4, 2.6);
+    addLayer(T.clouds, 64, 3.4, 3.1, -8, 0.05, 5);
+    addLayer(T.skylineFar, 64, 4.6, 1.0, -7, 0.12, 3.2);
+    addLayer(T.hills, 64, 3.2, -1.0, -6, 0.22, 3.2);
+    addLayer(T.skylineNear, 64, 5.2, -0.55, -5, 0.4, 2.6);
     addLayer(T.roadStrip, 64, 2.6, -3.0, -3, 1.0, 4);
 
     /* the hand-drawn car */

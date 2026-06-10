@@ -24,7 +24,7 @@
     uLevelPrev: { value: 0 },
     uLevelNext: { value: 0 },
     uDraw: { value: 1 },
-    uGlowBoost: { value: 1.25 }
+    uGlowBoost: { value: 0.95 }
   };
 
   var VERT_DECL = [
