@@ -260,10 +260,10 @@
     var carX = CHROMA.car.group ? CHROMA.car.group.position.x : 0;
     if (mode === 'title') {
       camOrbit += realDt * 0.22;
-      var r = 8.8;
-      cam3d.position.set(Math.sin(camOrbit) * r, 2.4 + Math.sin(camOrbit * 0.7) * 0.7, Math.cos(camOrbit) * r);
-      cam3d.lookAt(0, 0.7, 0);
-      cam3d.fov = 50;
+      var r = 10.2;
+      cam3d.position.set(Math.sin(camOrbit) * r, 3.4 + Math.sin(camOrbit * 0.7) * 0.6, Math.cos(camOrbit) * r);
+      cam3d.lookAt(0, 0.35, 0);
+      cam3d.fov = 44;
       cam3d.updateProjectionMatrix();
       return;
     }
