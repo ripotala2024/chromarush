@@ -67,23 +67,32 @@
     'varying float vWorldZ;'
   ].join('\n');
 
-  var FRAG_PAINT = [
-    'float chromaM = smoothstep( uFrontZ - 3.0, uFrontZ + 3.0, vWorldZ );',
-    'float chromaLevel = mix( uLevelPrev, uLevelNext, chromaM );',
-    'diffuseColor.rgb = mix( vec3( 0.935, 0.92, 0.875 ), diffuseColor.rgb, chromaLevel );'
-  ].join('\n');
+  function fragPaint(flags) {
+    var lines = [
+      'float chromaM = smoothstep( uFrontZ - 3.0, uFrontZ + 3.0, vWorldZ );',
+      'float chromaLevel = mix( uLevelPrev, uLevelNext, chromaM );',
+      'vec3 chromaSketch = vec3( 0.948, 0.936, 0.894 );'
+    ];
+    if (flags.windows) {
+      /* graphite tone from the facade map: walls toned, window cells papery */
+      lines.push(
+        'vec4 chromaTex = texture2D( map, vUv );',
+        'float chromaTexLum = ( chromaTex.r + chromaTex.g + chromaTex.b ) / 3.0;',
+        'chromaSketch *= ( 0.74 + 0.26 * chromaTexLum );'
+      );
+    }
+    lines.push('diffuseColor.rgb = mix( chromaSketch, diffuseColor.rgb, chromaLevel );');
+    return lines.join('\n');
+  }
 
   var FRAG_WINDOWS = [
-    '#ifdef USE_MAP',
-    'vec4 chromaTex = texture2D( map, vUv );',
-    'float chromaLum = smoothstep( 0.72, 0.86, ( chromaTex.r + chromaTex.g + chromaTex.b ) / 3.0 );',
+    'float chromaLum = smoothstep( 0.72, 0.86, chromaTexLum );',
     '#ifdef USE_COLOR',
     'vec3 chromaGlowTint = mix( vec3( 1.0, 0.84, 0.55 ), vColor.rgb * 1.6, 0.3 );',
     '#else',
     'vec3 chromaGlowTint = vec3( 1.0, 0.84, 0.55 );',
     '#endif',
     'totalEmissiveRadiance += chromaGlowTint * chromaLum * chromaLevel * chromaLevel * uGlowBoost;',
-    '#endif',
     'float chromaBand = 1.0 - smoothstep( 0.0, 6.0, abs( vWorldZ - uFrontZ ) );',
     'totalEmissiveRadiance += vec3( 1.0, 0.92, 0.7 ) * chromaBand * 1.4;'
   ].join('\n');
@@ -130,7 +139,7 @@
       if (flags.worldPaint) {
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <color_fragment>',
-          '#include <color_fragment>\n' + FRAG_PAINT
+          '#include <color_fragment>\n' + fragPaint(flags)
         );
         if (flags.windows) {
           shader.fragmentShader = shader.fragmentShader.replace(

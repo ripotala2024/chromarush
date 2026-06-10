@@ -314,9 +314,9 @@
   W.init = function (sceneRef) {
     scene = sceneRef;
 
-    hemiLight = new THREE.HemisphereLight(0xffffff, 0x8e8878, 0.72);
+    hemiLight = new THREE.HemisphereLight(0xffffff, 0x8e8878, 0.62);
     scene.add(hemiLight);
-    dirLight = new THREE.DirectionalLight(0xfff6e8, 0.7);
+    dirLight = new THREE.DirectionalLight(0xfff6e8, 0.8);
     dirLight.position.set(30, 48, -60);
     scene.add(dirLight);
 
@@ -438,9 +438,10 @@
     sunSprite.material.opacity = cur.sky * 0.75;
     U.tmpC.copy(COL_PAPER).lerp(COL_DUSK, cur.sky);
     scene.fog.color.copy(U.tmpC);
-    hemiLight.intensity = U.lerp(0.72, 0.52, cur.sky);
+    hemiLight.intensity = U.lerp(0.62, 0.52, cur.sky);
     hemiLight.color.setHex(0xffffff).lerp(U.tmpC.setHex(0x9a8cd8), cur.sky);
-    dirLight.intensity = U.lerp(0.7, 1.05, cur.sky);
+    dirLight.intensity = U.lerp(0.8, 1.05, cur.sky);
+    haloMesh.material.opacity = U.lerp(0.4, 0.85, cur.sky);
     dirLight.color.setHex(0xfff6e8).lerp(U.tmpC.setHex(0xffb27a), cur.sky);
 
     /* ---- orbs ---- */
